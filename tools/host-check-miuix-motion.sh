@@ -12,10 +12,6 @@ SOURCES=(
   "$ROOT/src/com/android/axion/sandbox/ui/motion/MiuixPageMotion.kt"
   "$ROOT/src/com/android/axion/sandbox/ui/motion/PagerChildFlingKc2Logic.kt"
   "$ROOT/src/com/android/axion/sandbox/ui/motion/PagerAxisOwnership.kt"
-  "$ROOT/src/com/android/axion/sandbox/ui/motion/MiuixStretchMath.kt"
-  "$ROOT/src/com/android/axion/sandbox/ui/motion/MiuixStretchReacquire.kt"
-  "$ROOT/src/com/android/axion/sandbox/ui/motion/StretchBusyDeferGate.kt"
-  "$ROOT/src/com/android/axion/sandbox/ui/motion/StretchBusyLifecycle.kt"
   "$ROOT/src/com/android/axion/sandbox/ui/SandboxBottomNavGeometry.kt"
   "$ROOT/tools/HostMiuixTitleMotionCheck.kt"
   "$ROOT/tools/HostMiuixPageMotionCheck.kt"
@@ -23,7 +19,6 @@ SOURCES=(
   "$ROOT/tools/HostPagerAxisOwnershipCheck.kt"
   "$ROOT/tools/HostSubmenuHeaderGeometryCheck.kt"
   "$ROOT/tools/HostBottomNavGeometryCheck.kt"
-  "$ROOT/tools/HostStretchBusyCheck.kt"
   "$ROOT/tools/HostSandboxWiringCheck.kt"
 )
 
@@ -36,6 +31,5 @@ java -cp "$OUT/classes:$STDLIB" com.android.axion.sandbox.tools.HostPagerKc2Chec
 java -cp "$OUT/classes:$STDLIB" com.android.axion.sandbox.tools.HostPagerAxisOwnershipCheck
 java -cp "$OUT/classes:$STDLIB" com.android.axion.sandbox.tools.HostSubmenuHeaderGeometryCheck
 java -cp "$OUT/classes:$STDLIB" com.android.axion.sandbox.tools.HostBottomNavGeometryCheck
-java -cp "$OUT/classes:$STDLIB" com.android.axion.sandbox.tools.HostStretchBusyCheck
 java -cp "$OUT/classes:$STDLIB" com.android.axion.sandbox.tools.HostSandboxWiringCheck "$ROOT"
 echo "ALL sandbox host miuix motion checks PASS"

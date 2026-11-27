@@ -35,8 +35,8 @@ import java.util.concurrent.CancellationException
  * NestedScroll + [PagerAxisOwnership] Initial observe + same-gesture fallback.
  *
  * Quan sat MOI gesture (khong early-exit nonbusy DOWN). Vertical lock van
- * tiep tuc observe — horizontal takeover 1.5× cung gesture: halt fling, clear
- * stretch, drive pager (ke ca child da consume doc). Horizontal native thuan
+ * tiep tuc observe — horizontal takeover 1.5× cung gesture: halt fling,
+ * drive pager (ke ca child da consume doc). Horizontal native thuan
  * (chua Vertical) → nhuong HorizontalPager.
  * [PagerAxisOwnership.childHorizontalClaim] / claimChildHorizontal: chan pager
  * lock (chua wire Slider call site).
@@ -147,22 +147,16 @@ internal fun Modifier.pagerChildFlingHalt(
                     )
 
                     val captured = arbitration?.captureActiveOwner()
-                    val contentBusy = arbitration?.isOwnerBusy(captured) == true
+                    val contentBusy = captured?.isInProgress == true
                     val flingAtDown = halt.childVerticalFling
                     var hadVerticalLock = false
-                    var deferred = false
-                    var horizontalTaken = false
                     var fallbackGen = -1L
                     var lastX = downPosition.x
                     val velocityTracker = VelocityTracker()
                     velocityTracker.addPointerInputChange(down)
 
-                    if (StretchBusyLifecycle.shouldArmHaltOnDown(flingAtDown)) {
+                    if (flingAtDown) {
                         halt.setHalt(true)
-                    }
-                    if (contentBusy) {
-                        arbitration?.deferBusyPreserveTension(captured)
-                        deferred = true
                     }
                     // Quan sat toan gesture — PreScroll khong xoa fling flag.
                     halt.pointerArbitrationActive = true
@@ -176,10 +170,6 @@ internal fun Modifier.pagerChildFlingHalt(
                                 if (fallbackGen >= 0L) {
                                     sameGestureOwner.cancelGeneration(fallbackGen)
                                     fallbackGen = -1L
-                                } else if (deferred) {
-                                    arbitration?.endDeferPreserveTension(captured)
-                                    arbitration?.resumeSettleIfNeeded(captured)
-                                    deferred = false
                                 }
                                 halt.setHalt(false)
                                 axisState = PagerAxisOwnership.cancel(axisState)
@@ -198,10 +188,6 @@ internal fun Modifier.pagerChildFlingHalt(
                                     val vx = velocityTracker.calculateVelocity().x
                                     sameGestureOwner.releaseFingerVelocityX(vx, fallbackGen)
                                     fallbackGen = -1L
-                                } else if (deferred) {
-                                    arbitration?.endDeferPreserveTension(captured)
-                                    arbitration?.resumeSettleIfNeeded(captured)
-                                    deferred = false
                                 }
                                 halt.setHalt(false)
                                 axisState = PagerAxisOwnership.up(axisState, pointerId.value)
@@ -229,10 +215,6 @@ internal fun Modifier.pagerChildFlingHalt(
                             if (PagerAxisOwnership.locksVertical(axisState)) {
                                 hadVerticalLock = true
                                 halt.setHalt(false)
-                                if (deferred) {
-                                    arbitration?.endDeferPreserveTension(captured)
-                                    deferred = false
-                                }
                             }
 
                             if (PagerAxisOwnership.shouldClearTensionOnHorizontalTakeover(
@@ -241,9 +223,6 @@ internal fun Modifier.pagerChildFlingHalt(
                                 )
                             ) {
                                 halt.setHalt(true)
-                                arbitration?.confirmHorizontalTakeover(captured)
-                                deferred = false
-                                horizontalTaken = true
 
                                 val driveFallback =
                                     SameGesturePagerOrchestration.shouldUseFallbackOwner(
@@ -281,9 +260,6 @@ internal fun Modifier.pagerChildFlingHalt(
                         if (fallbackGen >= 0L) {
                             sameGestureOwner.cancelGeneration(fallbackGen)
                             fallbackGen = -1L
-                        } else if (deferred && !horizontalTaken) {
-                            arbitration?.endDeferPreserveTension(captured)
-                            arbitration?.resumeSettleIfNeeded(captured)
                         }
                     }
                 }

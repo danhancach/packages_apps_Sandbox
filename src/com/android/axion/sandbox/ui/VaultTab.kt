@@ -90,7 +90,7 @@ import com.android.axion.sandbox.io.VaultFile
 import com.android.axion.sandbox.ui.motion.LocalSandboxPagerPageIndex
 import com.android.axion.sandbox.ui.motion.LocalSandboxPagerSettled
 import com.android.axion.sandbox.ui.motion.LocalSandboxPagerVisiblePage
-import com.android.axion.sandbox.ui.motion.miuixAlwaysVerticalStretch
+import com.android.axion.sandbox.ui.motion.emptyContentVerticalScroll
 import kotlinx.coroutines.*
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
@@ -107,7 +107,7 @@ fun VaultTab(
 ) {
     if (!isUnlocked) {
         val lockedMod = if (listOverscrollEffect != null) {
-            Modifier.fillMaxSize().miuixAlwaysVerticalStretch(listOverscrollEffect)
+            Modifier.fillMaxSize().emptyContentVerticalScroll(listOverscrollEffect)
         } else {
             Modifier.fillMaxSize()
         }
@@ -271,14 +271,14 @@ fun VaultTab(
             val loadMod = if (listOverscrollEffect != null || useAlwaysStretch) {
                 Modifier.fillMaxSize().then(
                     if (listOverscrollEffect != null) {
-                        Modifier.miuixAlwaysVerticalStretch(listOverscrollEffect)
+                        Modifier.emptyContentVerticalScroll(listOverscrollEffect)
                     } else Modifier,
                 )
             } else Modifier.fillMaxSize()
             Box(loadMod) { VaultLoadingScreen(PaddingValues(16.dp)) }
         } else if (files.isEmpty()) {
             val emptyMod = if (listOverscrollEffect != null) {
-                Modifier.fillMaxSize().miuixAlwaysVerticalStretch(listOverscrollEffect)
+                Modifier.fillMaxSize().emptyContentVerticalScroll(listOverscrollEffect)
             } else Modifier.fillMaxSize()
             Box(emptyMod) { EmptyVaultScreen(PaddingValues(16.dp)) }
         } else {
@@ -431,7 +431,7 @@ fun VaultTab(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
+                                .horizontalScroll(rememberScrollState(), overscrollEffect = null),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                         ) {

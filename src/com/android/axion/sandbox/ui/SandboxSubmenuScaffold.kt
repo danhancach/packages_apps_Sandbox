@@ -36,19 +36,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.android.axion.sandbox.ui.motion.LocalContentScrollArbitration
-import com.android.axion.sandbox.ui.motion.RememberStretchArbitrationRegistration
 import com.android.axion.sandbox.ui.motion.MiuixSubmenuTopAppBar
-import com.android.axion.sandbox.ui.motion.rememberMiuixHeaderContentScrollBehavior
-import com.android.axion.sandbox.ui.motion.rememberMiuixVerticalStretchOverscrollFactory
-import androidx.compose.foundation.LocalOverscrollFactory
 
 /**
- * Submenu shared (Settings / App detail): Folme title + header/list chung 1 overscroll.
+ * Submenu shared (Settings / App detail): Folme title + header/list dung overscroll native.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -59,54 +53,42 @@ fun SandboxSubmenuScaffold(
     listState: LazyListState = rememberLazyListState(),
     content: @Composable SandboxSubmenuScrollScope.() -> Unit,
 ) {
-    // Factory Miuix rieng cho submenu (ngoai pager shell) — khong de Local null.
-    val overscrollFactory = rememberMiuixVerticalStretchOverscrollFactory()
-    CompositionLocalProvider(
-        LocalOverscrollFactory provides overscrollFactory,
-        LocalContentScrollArbitration provides remember { com.android.axion.sandbox.ui.motion.ContentScrollArbitration() },
-    ) {
-        val overscroll = rememberOverscrollEffect()
-        RememberStretchArbitrationRegistration(overscroll)
-        val canScrollForward = listState.canScrollForward
-        val canScrollBackward = listState.canScrollBackward
-        val scrollBehavior = rememberMiuixHeaderContentScrollBehavior(
-            state = rememberTopAppBarState(),
-            overscrollEffect = overscroll,
-            canContentScroll = { canScrollForward || canScrollBackward },
-            shortStretch = true,
-        )
-        Scaffold(
-            modifier = Modifier
+    val overscroll = rememberOverscrollEffect()
+
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+        state = rememberTopAppBarState(),
+    )
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        // Man hinh submenu khong co bottom bar: nen thanh cu chi dieu huong trong suot theo chuan edge-to-edge
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(
+            WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+        ),
+        topBar = {
+            MiuixSubmenuTopAppBar(
+                title = { Text(title) },
+                onBack = onBackClick,
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
+        Box(
+            Modifier
                 .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection),
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            // Man hinh submenu khong co bottom bar: nen thanh cu chi dieu huong trong suot theo chuan edge-to-edge
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(
-                WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
-            ),
-            topBar = {
-                MiuixSubmenuTopAppBar(
-                    title = { Text(title) },
-                    onBack = onBackClick,
-                    actions = actions,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                    scrollBehavior = scrollBehavior,
-                )
-            },
-        ) { padding ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .padding(top = padding.calculateTopPadding()),
-            ) {
-                val scope = remember(listState, overscroll) {
-                    SandboxSubmenuScrollScope(listState, overscroll)
-                }
-                scope.content()
+                .padding(top = padding.calculateTopPadding()),
+        ) {
+            val scope = remember(listState, overscroll) {
+                SandboxSubmenuScrollScope(listState, overscroll)
             }
+            scope.content()
         }
     }
 }

@@ -10,57 +10,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** Active-page stretch owner cho pager arbitration. */
-internal interface StretchBusyOwner {
-    val stretchIsInProgress: Boolean
-    fun peekVisualE(): Float
-    fun deferBusyPreserveTension()
-    fun endPagerDeferPreserveTension()
-    fun confirmHorizontalTakeoverClearTension()
-    /** UP/tap sau defer: resume settle neu con E (khong de sticky tension). */
-    fun resumeSettleIfNeeded()
-}
-
-/**
- * Chi tac dong **captured** owner (DOWN bind). Horizontal: clear E.
- * Vertical/UP: end defer + resume settle.
- */
+/** Tracks the visible page's native overscroll for same-gesture pager arbitration. */
 internal class ContentScrollArbitration {
-    private var active: StretchBusyOwner? = null
+    private var active: OverscrollEffect? = null
 
-    fun setActive(owner: StretchBusyOwner?) {
+    fun setActive(owner: OverscrollEffect) {
         active = owner
     }
 
-    fun clearActive(owner: StretchBusyOwner) {
+    fun clearActive(owner: OverscrollEffect) {
         if (active === owner) active = null
     }
 
-    /** Snapshot owner tai DOWN — cleanup khong theo active moi sau tab switch. */
-    fun captureActiveOwner(): StretchBusyOwner? = active
-
-    fun isOwnerBusy(owner: StretchBusyOwner?): Boolean =
-        owner?.stretchIsInProgress == true
-
-    fun isActiveContentBusy(): Boolean = active?.stretchIsInProgress == true
-
-    fun peekActiveVisualE(): Float? = active?.peekVisualE()
-
-    fun deferBusyPreserveTension(owner: StretchBusyOwner? = active) {
-        owner?.deferBusyPreserveTension()
-    }
-
-    fun endDeferPreserveTension(owner: StretchBusyOwner? = active) {
-        owner?.endPagerDeferPreserveTension()
-    }
-
-    fun confirmHorizontalTakeover(owner: StretchBusyOwner? = active) {
-        owner?.confirmHorizontalTakeoverClearTension()
-    }
-
-    fun resumeSettleIfNeeded(owner: StretchBusyOwner? = active) {
-        owner?.resumeSettleIfNeeded()
-    }
+    fun captureActiveOwner(): OverscrollEffect? = active
 }
 
 internal val LocalContentScrollArbitration =
@@ -79,11 +41,11 @@ internal val LocalSandboxPagerSettled =
     staticCompositionLocalOf { true }
 
 @Composable
-internal fun RememberStretchArbitrationRegistration(
+internal fun RememberOverscrollArbitrationRegistration(
     effect: OverscrollEffect?,
 ) {
     val gate = LocalContentScrollArbitration.current
-    val owner = effect as? StretchBusyOwner
+    val owner = effect
     val pageIndex = LocalSandboxPagerPageIndex.current
     val visiblePage = LocalSandboxPagerVisiblePage.current
     // Ngoai pager (pageIndex null): active nhu cu. Trong pager: chi page dang visible.

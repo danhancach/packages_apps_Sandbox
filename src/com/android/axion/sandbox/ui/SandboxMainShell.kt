@@ -77,12 +77,9 @@ import com.android.axion.sandbox.ui.motion.LocalSandboxPagerPageIndex
 import com.android.axion.sandbox.ui.motion.LocalSandboxPagerSettled
 import com.android.axion.sandbox.ui.motion.LocalSandboxPagerVisiblePage
 import com.android.axion.sandbox.ui.motion.PagerChildFlingHaltConnection
-import com.android.axion.sandbox.ui.motion.RememberStretchArbitrationRegistration
+import com.android.axion.sandbox.ui.motion.RememberOverscrollArbitrationRegistration
 import com.android.axion.sandbox.ui.motion.SequentialFadeLargeFlexibleTopAppBar
 import com.android.axion.sandbox.ui.motion.pagerChildFlingHalt
-import com.android.axion.sandbox.ui.motion.rememberMiuixHeaderContentScrollBehavior
-import com.android.axion.sandbox.ui.motion.rememberMiuixVerticalStretchOverscrollFactory
-import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.rememberOverscrollEffect
 import kotlinx.coroutines.launch
 
@@ -152,7 +149,6 @@ fun SandboxMainShell(
     val fling = PagerDefaults.flingBehavior(state = pagerState)
     val halt = remember { PagerChildFlingHaltConnection() }
     val arbitration = remember { ContentScrollArbitration() }
-    val overscrollFactory = rememberMiuixVerticalStretchOverscrollFactory()
     var bottomChromeHeight by remember { mutableStateOf(SandboxBottomTabRowHeight) }
     val pagerSettled = !pagerState.isScrollInProgress
 
@@ -161,7 +157,6 @@ fun SandboxMainShell(
         LocalContentScrollArbitration provides arbitration,
         LocalSandboxPagerVisiblePage provides pagerState.currentPage,
         LocalSandboxPagerSettled provides pagerSettled,
-        LocalOverscrollFactory provides overscrollFactory,
         LocalSandboxBottomChromeHeight provides bottomChromeHeight,
         LocalSandboxRootInteractive provides rootInteractive,
     ) {
@@ -183,6 +178,7 @@ fun SandboxMainShell(
                         ),
                     beyondViewportPageCount = 1,
                     flingBehavior = fling,
+                    overscrollEffect = null,
                 ) { page ->
                     CompositionLocalProvider(LocalSandboxPagerPageIndex provides page) {
                         when (page) {
@@ -251,21 +247,15 @@ private fun AppsPage(
     onSetupSecurity: () -> Unit,
     onAppSelected: (AppInfo) -> Unit,
 ) {
-    // Mot effect/node owner: header → content → short stretch (cung LocalOverscrollFactory).
+    // Share the native effect with the visible-page pager arbitration.
     val overscroll = rememberOverscrollEffect()
-    RememberStretchArbitrationRegistration(overscroll)
+    RememberOverscrollArbitrationRegistration(overscroll)
     val listState = rememberLazyListState()
     val useAlwaysStretch = isLoading || apps.isEmpty()
-    val canForward = listState.canScrollForward
-    val canBackward = listState.canScrollBackward
+
     val topBarState = rememberTopAppBarState()
-    val scrollBehavior = rememberMiuixHeaderContentScrollBehavior(
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         state = topBarState,
-        overscrollEffect = overscroll,
-        canContentScroll = {
-            if (useAlwaysStretch) false else (canForward || canBackward)
-        },
-        shortStretch = true,
     )
     val collapsed = scrollBehavior.state.collapsedFraction
     Scaffold(
@@ -370,20 +360,14 @@ private fun NotificationsPage(
     onSettingsClick: () -> Unit,
 ) {
     val overscroll = rememberOverscrollEffect()
-    RememberStretchArbitrationRegistration(overscroll)
+    RememberOverscrollArbitrationRegistration(overscroll)
     val listState = rememberLazyListState()
     // Locked/empty: short path; list state van hoist de share effect.
     val useAlwaysStretch = !isUnlocked
-    val canForward = listState.canScrollForward
-    val canBackward = listState.canScrollBackward
+
     val topBarState = rememberTopAppBarState()
-    val scrollBehavior = rememberMiuixHeaderContentScrollBehavior(
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         state = topBarState,
-        overscrollEffect = overscroll,
-        canContentScroll = {
-            if (useAlwaysStretch) false else (canForward || canBackward)
-        },
-        shortStretch = true,
     )
     val collapsed = scrollBehavior.state.collapsedFraction
     Scaffold(
@@ -446,19 +430,13 @@ private fun VaultPage(
     onPickingFilesChange: (Boolean) -> Unit,
 ) {
     val overscroll = rememberOverscrollEffect()
-    RememberStretchArbitrationRegistration(overscroll)
+    RememberOverscrollArbitrationRegistration(overscroll)
     val gridState = rememberLazyGridState()
     val useAlwaysStretch = !isUnlocked
-    val canForward = gridState.canScrollForward
-    val canBackward = gridState.canScrollBackward
+
     val topBarState = rememberTopAppBarState()
-    val scrollBehavior = rememberMiuixHeaderContentScrollBehavior(
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         state = topBarState,
-        overscrollEffect = overscroll,
-        canContentScroll = {
-            if (useAlwaysStretch) false else (canForward || canBackward)
-        },
-        shortStretch = true,
     )
     val collapsed = scrollBehavior.state.collapsedFraction
     Scaffold(

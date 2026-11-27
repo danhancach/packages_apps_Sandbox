@@ -171,7 +171,7 @@ import com.android.axion.compose.scaffold.AxionLargeTopAppBar
 import com.android.axion.compose.scaffold.AxionScaffold
 import com.android.axion.compose.sheet.BottomSheetDialog
 import com.android.axion.sandbox.R
-import com.android.axion.sandbox.ui.motion.miuixAlwaysVerticalStretch
+import com.android.axion.sandbox.ui.motion.emptyContentVerticalScroll
 import com.android.axion.sandbox.ui.motion.MiuixTitleMotion
 import com.android.internal.app.HiddenNotificationInfo
 import com.android.internal.app.IHiddenNotificationListener
@@ -1077,7 +1077,7 @@ fun AppsTab(
             .fillMaxSize()
             .then(
                 if (listOverscrollEffect != null) {
-                    Modifier.miuixAlwaysVerticalStretch(listOverscrollEffect)
+                    Modifier.emptyContentVerticalScroll(listOverscrollEffect)
                 } else {
                     Modifier
                 },
@@ -1760,7 +1760,7 @@ fun NotificationsTab(
     useAlwaysStretch: Boolean = false,
 ) {
     val stretchMod = if (listOverscrollEffect != null && (useAlwaysStretch || !isUnlocked)) {
-        Modifier.fillMaxSize().miuixAlwaysVerticalStretch(listOverscrollEffect)
+        Modifier.fillMaxSize().emptyContentVerticalScroll(listOverscrollEffect)
     } else {
         Modifier.fillMaxSize()
     }
@@ -1899,7 +1899,7 @@ fun NotificationsTab(
 
     if (notifications.isEmpty()) {
         val emptyStretch = if (listOverscrollEffect != null) {
-            Modifier.fillMaxSize().miuixAlwaysVerticalStretch(listOverscrollEffect)
+            Modifier.fillMaxSize().emptyContentVerticalScroll(listOverscrollEffect)
         } else {
             Modifier.fillMaxSize()
         }
